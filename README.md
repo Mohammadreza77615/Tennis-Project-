@@ -1,62 +1,58 @@
-# Tennis-Project-
-This project performs EDA on a tennis dataset, integrating 440k files into 15 unified datasets. It answers 25 key questions covering demographics, match stats, and performance metrics. Strong emphasis is placed on data cleaning, validation, and inferring miss values. It concludes by comparing bookmaker (69.3%) vs. crowd (68.6%) prediction accuracy.
+# Professional Tennis: Exploratory Data Analysis
 
+An exploratory analysis of professional tennis match, player, and prediction data. The Jupyter notebook combines raw Parquet files, cleans and validates records, and explores player demographics, match statistics, and the predictive performance of bookmaker odds and crowd votes. Narrative text in the notebook is primarily in Persian.
 
-# 🎾 Exploratory Data Analysis on Professional Tennis
+## Repository contents
 
-This project performs a comprehensive Exploratory Data Analysis (EDA) on a large-scale tennis dataset. The dataset comprises over 440,000 individual parquet files aggregated from 60 daily folders.
+| File | Description |
+| --- | --- |
+| [EDA Tennis Project.ipynb](EDA%20Tennis%20Project.ipynb) | Data integration, cleaning, analysis, and saved notebook outputs |
+| `.gitignore` | Git exclusions for common Python and notebook files |
 
-The notebook (`EDA Tennis Project.ipynb`) details the full data pipeline, from raw file integration and rigorous cleaning to in-depth statistical analysis to answer 17 key questions about the sport.
+The raw data, intermediate CSV batches, and final Parquet datasets are **not included**. Their origin, license, and download location are not documented in this repository. You must obtain appropriate data and permission separately. The notebook's saved outputs can be viewed on GitHub without running the analysis.
 
-## 🗂️ Dataset
+## Analysis overview
 
-The project integrates 15 distinct datasets from raw parquet files. Key datasets include:
-* **Match Info:** `event`, `tournament`, `season`, `round`, `venue`
-* **Player Info:** `home_team`, `away_team` (containing demographics like height, weight, handedness)
-* **Match Stats:** `home_team_score`, `away_team_score`, `time`, `statistics` (Aces, Double Faults), `pbp`
-* **Prediction Data:** `odds`, `votes`
+The notebook describes a collection of more than 440,000 raw Parquet files across 60 daily folders, consolidated into 15 datasets, including events, players, scores, tournaments, match statistics, odds, and votes. It also:
 
-## 🚀 Project Workflow
+- Combines batches into datasets such as `event_complete.parquet`.
+- Filters matches using rules for winner, set duration, and number of games.
+- Uses tournament information to infer some missing gender values and BMI-based imputation for some missing height or weight values. These assumptions may introduce bias.
+- Examines demographics, match duration, player performance, and differences across groups.
+- Compares predictions based on bookmaker odds and crowd votes.
 
-1.  **Data Integration (`TennisDataProcessor`):**
-    * Processes 60 folders containing 440,000+ `.parquet` files in batches.
-    * Finds missing files and inspects data structure.
-    * Combines batches into 15 final, unified `.parquet` files (e.g., `event_complete.parquet`).
+The original notebook reports the following descriptive results:
 
-2.  **Data Cleaning & Validation:**
-    * Employs a strict validation logic for match analysis:
-        * Matches must have a valid `winner_code`.
-        * Matches must have at least 2 **valid sets**.
-        * A **valid set** is defined as lasting 15-60 minutes and containing 6-16 games.
-    * Missing player `gender` is inferred from tournament type (e.g., 'WTA' → 'F', 'ATP' → 'M').
-    * Missing player `height` or `weight` is imputed using a healthy BMI average calculated from valid data (Men: 22.8, Women: 21.2).
+- 2,644 unique players from 105 countries; average player height of 182.2 cm and 11.6% left-handed among records with known handedness.
+- Average match duration of 88.9 minutes and 5.63 aces per match; 66.3% of matches had two sets and 33.7% had three sets under the notebook's filters.
+- Popko D. had the most wins (28) and longest winning streak (21) in the analyzed sample. A composite score identified the USA as the leading country using the notebook's selected weights.
+- Bookmaker and crowd predictions achieved approximately 69.3% and 68.6% accuracy respectively.
 
-3.  **Key Analytical Questions (EDA):**
-    * **Player Demographics:**
-        * Identified 2,644 unique players from 105 countries.
-        * Calculated average height (182.2 cm) and found men (184.3 cm) are significantly taller than women (173.2 cm).
-        * Found that 11.6% of players (with known data) are left-handed.
-    * **Match Statistics:**
-        * Calculated average match duration (88.9 min) and average aces per match (5.63).
-        * Determined that 2-set matches (66.3%) are significantly more common than 3-set matches (33.7%).
-        * Analyzed statistical differences by gender (e.g., Men: 9.07 games/set vs. Women: 8.66 games/set).
-    * **Performance & Prediction Analysis:**
-        * Identified the player with the most wins (`Popko D.` - 28) and longest winning streak (`Popko D.` - 21).
-        * Developed a "Composite Success Score" (weighting player count, Top 100 players, weighted wins, and prize money) to find the most successful country (Result: **USA**).
-        * Analyzed "Comeback Kings" (players who win after losing the first set).
-        * Compared the predictive accuracy of **Bookmaker Odds (69.3%)** to the **"Wisdom of the Crowd" (68.6%)**, finding them almost identical.
+These are historical notebook results on its original data; they have not been independently reproduced here and should not be interpreted as evidence of future predictive performance.
 
-## 🛠️ Core Libraries Used
+## Setup
 
-* `pandas`
-* `numpy`
-* `matplotlib` & `seaborn`
-* `scipy.stats` (for t-tests and ANOVA)
-* `pathlib`
+The notebook metadata identifies Python 3.11.8. Create a virtual environment and install Jupyter and the libraries imported by the notebook:
 
-## 🏃 How to Run
+```bash
+python -m venv .venv
+```
 
-1.  Ensure the 15 final `.parquet` datasets are available in the `Final_parquet/` directory.
-2.  Open the `EDA Tennis Project.ipynb` notebook in a Jupyter environment.
-3.  Install the required libraries (e.g., `pip install pandas matplotlib seaborn scipy`).
-4.  Run the cells sequentially to reproduce the analysis.
+Activate the environment (`.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS/Linux), then run:
+
+```bash
+python -m pip install jupyter pandas numpy matplotlib seaborn scipy statsmodels tabulate pyarrow
+jupyter notebook
+```
+
+`fastparquet` is an optional fallback used by one loader. Package versions were not captured in the repository, so exact environment reproduction is not guaranteed.
+
+## Running the notebook
+
+1. Obtain the relevant source data and inspect its schema and usage terms. If using already-consolidated data, the notebook expects 15 files named `<dataset>_complete.parquet`; see the `TennisDataExplorer` cell for the full list.
+2. Open the notebook in Jupyter and replace the hard-coded input and output paths throughout the cells with your own paths. The data-integration cells also expect intermediate CSV batches; having the final Parquet files alone does not make the entire pipeline runnable from the first cell.
+3. Review cells before running them: some create or overwrite output files and can require substantial time, disk space, and memory. Execute the integration stages only when their inputs are available; run analysis cells in dependency order.
+
+## Limitations
+
+The project is an exploratory notebook, not a packaged or tested application. Missing source data, hard-coded paths, unspecified dependency versions, and cleaning assumptions limit reproducibility. Statistics describe the analyzed dataset and do not establish causation or performance on other data. Review the saved outputs and methodology before reusing results.
