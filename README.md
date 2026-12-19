@@ -6,7 +6,11 @@ An exploratory analysis of professional tennis match, player, and prediction dat
 
 | File | Description |
 | --- | --- |
-| [EDA Tennis Project.ipynb](EDA%20Tennis%20Project.ipynb) | Data integration, cleaning, analysis, and saved notebook outputs |
+| [notebooks/EDA Tennis Project.ipynb](notebooks/EDA%20Tennis%20Project.ipynb) | Original analysis notebook and saved outputs |
+| `scripts/check_data.py` | Checks for the 15 consolidated filenames expected by the notebook |
+| `tests/` | Tests for the dataset filename check |
+| `data/` | Instructions and an ignored location for local data |
+| `requirements.txt` | Unpinned notebook dependencies |
 | `.gitignore` | Git exclusions for common Python and notebook files |
 
 The raw data, intermediate CSV batches, and final Parquet datasets are **not included**. Their origin, license, and download location are not documented in this repository. You must obtain appropriate data and permission separately. The notebook's saved outputs can be viewed on GitHub without running the analysis.
@@ -41,7 +45,7 @@ python -m venv .venv
 Activate the environment (`.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS/Linux), then run:
 
 ```bash
-python -m pip install jupyter pandas numpy matplotlib seaborn scipy statsmodels tabulate pyarrow
+python -m pip install -r requirements.txt
 jupyter notebook
 ```
 
@@ -50,8 +54,11 @@ jupyter notebook
 ## Running the notebook
 
 1. Obtain the relevant source data and inspect its schema and usage terms. If using already-consolidated data, the notebook expects 15 files named `<dataset>_complete.parquet`; see the `TennisDataExplorer` cell for the full list.
-2. Open the notebook in Jupyter and replace the hard-coded input and output paths throughout the cells with your own paths. The data-integration cells also expect intermediate CSV batches; having the final Parquet files alone does not make the entire pipeline runnable from the first cell.
-3. Review cells before running them: some create or overwrite output files and can require substantial time, disk space, and memory. Execute the integration stages only when their inputs are available; run analysis cells in dependency order.
+2. Optionally run `python scripts/check_data.py path/to/consolidated-data` to identify missing filenames. This check does not validate the files' contents or schema.
+3. Open `notebooks/EDA Tennis Project.ipynb` in Jupyter and replace the hard-coded input and output paths throughout the cells with your own paths. The data-integration cells also expect intermediate CSV batches; having the final Parquet files alone does not make the entire pipeline runnable from the first cell.
+4. Review cells before running them: some create or overwrite output files and can require substantial time, disk space, and memory. Execute the integration stages only when their inputs are available; run analysis cells in dependency order.
+
+The filename-check utility can be tested without external packages: `python -m unittest discover -s tests`.
 
 ## Limitations
 
